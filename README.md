@@ -1,2 +1,44 @@
-# homebrew-tap
-Release Integrity CLI: release builds and a Homebrew tap. Read-only audit of who can merge, publish and deploy.
+# Release Integrity CLI
+
+A read-only audit of who can merge, publish and deploy. `release-integrity collect` reads a repo's
+release settings and workflow files from GitHub, using GET requests only, into a bundle file on
+your machine. Nothing leaves your machine unless you send it.
+
+## Install
+
+With Homebrew, on macOS or Linux:
+
+```bash
+brew install release-integrity/tap/release-integrity
+```
+
+Or download the archive for your platform from
+[Releases](https://github.com/release-integrity/homebrew-tap/releases/latest). Use `curl` or `gh`,
+not a browser: macOS blocks an unsigned binary a browser downloaded.
+
+```bash
+curl -fsSLO https://github.com/release-integrity/homebrew-tap/releases/latest/download/release-integrity_darwin_arm64.tar.gz
+gh attestation verify release-integrity_darwin_arm64.tar.gz --repo release-integrity/homebrew-tap
+tar -xzf release-integrity_darwin_arm64.tar.gz
+```
+
+There's a `.tar.gz` for `darwin` and `linux` on `amd64` and `arm64`, and a `.zip` for `windows` on
+`amd64`.
+
+## Use
+
+```bash
+GH_TOKEN=$(gh auth token) release-integrity collect OWNER/REPO...
+release-integrity help
+```
+
+A read-only fine-grained token is safer than your `gh` login. `release-integrity help` lists the
+permissions it needs.
+
+## How it's built
+
+The source is private. Pushing a `v*` tag here runs
+[`release.yml`](.github/workflows/release.yml). It waits for a maintainer to approve the run, checks
+out the same tag of the source with a read-only key, builds each platform with Go, attests every
+archive and publishes the release. Actions are pinned by SHA and limited to GitHub's own.
+`gh attestation verify` checks an archive was built by that workflow.
