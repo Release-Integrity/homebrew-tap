@@ -60,9 +60,19 @@ jobs:
           persist-credentials: false
           path: cli
 
+      # go.mod's go line is a minimum like 1.26.0. Build with the newest patch of that minor version,
+      # so the binaries get Go's security fixes.
+      - name: Read the source's Go version
+        id: go
+        run: |
+          minor=$(awk '$1 == "go" { split($2, v, "."); print v[1] "." v[2]; exit }' cli/go.mod)
+          [[ "$minor" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "::error::No go line in cli/go.mod"; exit 1; }
+          echo "version=$minor.x" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: cli/go.mod
+          go-version: ${{ steps.go.outputs.version }}
+          check-latest: true
           cache: false
 
       - name: Build and package

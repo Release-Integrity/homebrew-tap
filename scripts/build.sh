@@ -17,6 +17,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 commit=$(git -C "$src" rev-parse HEAD)
+# Asked in the source dir: its go.mod can switch the toolchain.
+gover=$(cd "$src" && go env GOVERSION)
+echo "Building $VERSION at $commit with $gover"
 
 for target in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64 windows/amd64; do
   os=${target%/*}
@@ -41,7 +44,7 @@ command -v sha256sum >/dev/null || sum="shasum -a 256"
 "$here/formula.sh" "$VERSION" "$out/checksums.txt" > "$out/release-integrity.rb"
 
 cat > "$out/notes.md" <<EOF
-Built from release-integrity/cli at \`$commit\` by this repo's release workflow.
+Built from release-integrity/cli at \`$commit\` with $gover by this repo's release workflow.
 
 Check an archive before you run it:
 
