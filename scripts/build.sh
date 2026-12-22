@@ -45,5 +45,7 @@ Built from release-integrity/cli at \`$commit\` by this repo's release workflow.
 
 Check an archive before you run it:
 
-    gh attestation verify release-integrity_darwin_arm64.tar.gz --repo release-integrity/homebrew-tap
+    gh attestation verify release-integrity_darwin_arm64.tar.gz --repo release-integrity/homebrew-tap \\
+      --signer-workflow Release-Integrity/homebrew-tap/.github/workflows/release.yml \\
+      --source-ref refs/heads/main
 EOF

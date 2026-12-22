@@ -18,7 +18,9 @@ not a browser: macOS blocks an unsigned binary a browser downloaded.
 
 ```bash
 curl -fsSLO https://github.com/release-integrity/homebrew-tap/releases/latest/download/release-integrity_darwin_arm64.tar.gz
-gh attestation verify release-integrity_darwin_arm64.tar.gz --repo release-integrity/homebrew-tap
+gh attestation verify release-integrity_darwin_arm64.tar.gz --repo release-integrity/homebrew-tap \
+  --signer-workflow Release-Integrity/homebrew-tap/.github/workflows/release.yml \
+  --source-ref refs/heads/main
 tar -xzf release-integrity_darwin_arm64.tar.gz
 ```
 
@@ -42,4 +44,5 @@ The source is private. A maintainer runs [`release.yml`](.github/workflows/relea
 token for the source from a GitHub App that trusts only this workflow on `main`, so there's no
 stored key. It builds each platform with Go, attests every archive and publishes the release.
 Actions are pinned by SHA and limited to GitHub's own. `gh attestation verify` checks an archive was
-built by that workflow.
+built by that workflow on `main`. `--signer-workflow` is case-sensitive, so keep the org's
+`Release-Integrity` capitals.
