@@ -55,7 +55,7 @@ class ReleaseIntegrity < Formula
   end
 
   test do
-    assert_match "Release Integrity", shell_output("#{bin}/release-integrity help")
+    assert_match "release-integrity v#{version}", shell_output("#{bin}/release-integrity version")
   end
 end
 EOF

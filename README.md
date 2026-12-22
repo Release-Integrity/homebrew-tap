@@ -37,8 +37,9 @@ permissions it needs.
 
 ## How it's built
 
-The source is private. Pushing a `v*` tag here runs
-[`release.yml`](.github/workflows/release.yml). It waits for a maintainer to approve the run, checks
-out the same tag of the source with a read-only key, builds each platform with Go, attests every
-archive and publishes the release. Actions are pinned by SHA and limited to GitHub's own.
-`gh attestation verify` checks an archive was built by that workflow.
+The source is private. A maintainer runs [`release.yml`](.github/workflows/release.yml) from
+`main` with a version tagged in the source, then approves the run. It gets a one-hour, read-only
+token for the source from a GitHub App that trusts only this workflow on `main`, so there's no
+stored key. It builds each platform with Go, attests every archive and publishes the release.
+Actions are pinned by SHA and limited to GitHub's own. `gh attestation verify` checks an archive was
+built by that workflow.

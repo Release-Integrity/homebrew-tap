@@ -1,11 +1,16 @@
 name: release
 
-# A v* tag builds the CLI from the same tag of the private source repo, attests each archive and
-# publishes a release. The source key lives in the release environment, which waits for a
-# maintainer to approve the run.
+# Run from main with a version already tagged in the private source repo. The job waits in the
+# release environment for a maintainer's approval. It then gets a one-hour, read-only token for the
+# source from the build App, through the App's workload federation policy, so no key is stored
+# anywhere. It builds and attests each archive and publishes a release tagged at the commit that ran.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Source tag to build, like v0.1.0
+        required: true
+        type: string
 
 permissions: {}
 
@@ -20,22 +25,38 @@ jobs:
     environment: release
     timeout-minutes: 20
     permissions:
-      contents: write # create the release
-      id-token: write # sign the provenance
+      contents: write # create the release and its tag
+      id-token: write # the source token and the provenance signature
       attestations: write # store the attestations
+    env:
+      VERSION: ${{ inputs.version }}
     steps:
+      - name: Check the version
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] ||
+            { echo "::error::The version must look like v1.2.3, not $VERSION"; exit 1; }
+
       - name: Check out this repo's scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           path: tap
 
-      - name: Check out the CLI source at the same tag
+      - name: Get a read-only token for the source
+        id: source-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.SOURCE_APP_CLIENT_ID }}
+          owner: release-integrity
+          repositories: cli
+          permission-contents: read
+
+      - name: Check out the source at the version tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: release-integrity/cli
-          ref: ${{ github.ref_name }}
-          ssh-key: ${{ secrets.CLI_DEPLOY_KEY }}
+          ref: refs/tags/${{ inputs.version }}
+          token: ${{ steps.source-token.outputs.token }}
           persist-credentials: false
           path: cli
 
@@ -45,8 +66,6 @@ jobs:
           cache: false
 
       - name: Build and package
-        env:
-          VERSION: ${{ github.ref_name }}
         run: tap/scripts/build.sh cli dist
 
       - name: Attest build provenance
@@ -59,8 +78,7 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ github.ref_name }}
         run: |
-          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag \
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "$VERSION" --notes-file dist/notes.md \
             dist/*.tar.gz dist/*.zip dist/checksums.txt dist/release-integrity.rb
