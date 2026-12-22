@@ -12,6 +12,8 @@ With Homebrew, on macOS or Linux:
 brew install release-integrity/tap/release-integrity
 ```
 
+To upgrade, refresh the tap first: `brew update && brew upgrade release-integrity`.
+
 Or download the archive for your platform from
 [Releases](https://github.com/release-integrity/homebrew-tap/releases/latest). Use `curl` or `gh`,
 not a browser: macOS blocks an unsigned binary a browser downloaded.
@@ -30,12 +32,12 @@ There's a `.tar.gz` for `darwin` and `linux` on `amd64` and `arm64`, and a `.zip
 ## Use
 
 ```bash
-GH_TOKEN=$(gh auth token) release-integrity collect OWNER/REPO...
+release-integrity collect OWNER/REPO...
 release-integrity help
 ```
 
-A read-only fine-grained token is safer than your `gh` login. `release-integrity help` lists the
-permissions it needs.
+With no token set, `collect` links to GitHub's token page with a read-only token filled in, and
+offers to keep the token in your keychain. `release-integrity help` lists the permissions.
 
 ## How it's built
 
@@ -45,4 +47,6 @@ token for the source from a GitHub App that trusts only this workflow on `main`,
 stored key. It builds each platform with Go, attests every archive and publishes the release.
 Actions are pinned by SHA and limited to GitHub's own. `gh attestation verify` checks an archive was
 built by that workflow on `main`. `--signer-workflow` is case-sensitive, so keep the org's
-`Release-Integrity` capitals.
+`Release-Integrity` capitals. From v0.2.1 releases are immutable: once published, a release's files
+and tag can't change, and `gh release verify v0.2.1 --repo release-integrity/homebrew-tap` checks
+them against GitHub's record.
