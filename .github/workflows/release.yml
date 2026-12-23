@@ -50,6 +50,7 @@ jobs:
           owner: release-integrity
           repositories: release-integrity
           permission-contents: read
+          permission-checks: read
 
       - name: Check out the source at the version tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,6 +60,34 @@ jobs:
           token: ${{ steps.source-token.outputs.token }}
           persist-credentials: false
           path: cli
+
+      # Ship only a commit CI passed. It must be on the source's main, which takes squash merges
+      # only, so CI ran on that exact commit when it landed. Each check below must have passed there
+      # from GitHub Actions, and none may have finished any other way: a failed, cancelled or
+      # skipped run stops the release. A run still going on the tag push doesn't, if another passed.
+      - name: Check the source commit passed CI
+        env:
+          GH_TOKEN: ${{ steps.source-token.outputs.token }}
+          SOURCE: release-integrity/release-integrity
+          CHECKS: go hooks # the checks main's ruleset requires: change the two together
+          ACTIONS_APP_ID: 15368 # GitHub Actions
+        run: |
+          sha=$(git -C cli rev-parse HEAD)
+          where=$(gh api -X GET "repos/$SOURCE/compare/${sha}...main" --jq .status)
+          [[ "$where" == ahead || "$where" == identical ]] ||
+            { echo "::error::$VERSION ($sha) isn't on the source's main: $where"; exit 1; }
+          results=$(gh api -X GET "repos/$SOURCE/commits/$sha/check-runs" \
+            -f app_id="$ACTIONS_APP_ID" -f per_page=100 \
+            --jq '.check_runs | group_by(.name)[] |
+              "\(.[0].name)=\(map(.conclusion // "running") | unique | join(","))"')
+          for check in $CHECKS; do
+            got=$(awk -F= -v c="$check" '$1 == c { print $2 }' <<<"$results")
+            case "$got" in
+              success | running,success) ;;
+              *) echo "::error::CI's $check on $VERSION ($sha): ${got:-never ran}"; exit 1 ;;
+            esac
+          done
+          echo "$VERSION ($sha) is on main and passed $CHECKS"
 
       # go.mod's go line is a minimum like 1.26.0. Build with the newest patch of that minor version,
       # so the binaries get Go's security fixes.
