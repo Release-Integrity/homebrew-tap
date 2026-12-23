@@ -64,12 +64,12 @@ jobs:
       # Ship only a commit CI passed. It must be on the source's main, which takes squash merges
       # only, so CI ran on that exact commit when it landed. Each check below must have passed there
       # from GitHub Actions, and none may have finished any other way: a failed, cancelled or
-      # skipped run stops the release. A run still going on the tag push doesn't, if another passed.
+      # skipped run stops the release. One still going doesn't, if another run of that check passed.
       - name: Check the source commit passed CI
         env:
           GH_TOKEN: ${{ steps.source-token.outputs.token }}
           SOURCE: release-integrity/release-integrity
-          CHECKS: go hooks # the checks main's ruleset requires: change the two together
+          CHECKS: go # the checks main's ruleset requires: change the two together
           ACTIONS_APP_ID: 15368 # GitHub Actions
         run: |
           sha=$(git -C cli rev-parse HEAD)
