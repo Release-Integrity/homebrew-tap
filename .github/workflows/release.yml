@@ -48,13 +48,13 @@ jobs:
         with:
           client-id: ${{ vars.SOURCE_APP_CLIENT_ID }}
           owner: release-integrity
-          repositories: cli
+          repositories: release-integrity
           permission-contents: read
 
       - name: Check out the source at the version tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: release-integrity/cli
+          repository: release-integrity/release-integrity
           ref: refs/tags/${{ inputs.version }}
           token: ${{ steps.source-token.outputs.token }}
           persist-credentials: false
