@@ -2,7 +2,8 @@
 
 A read-only audit of who can merge, publish and deploy. `release-integrity collect` reads a repo's
 release settings and workflow files from GitHub, using GET requests only, into a bundle file on
-your machine. Nothing leaves your machine unless you send it.
+your machine. It sends GitHub the repos you name, and npm, PyPI and RubyGems the package names your
+public repos give. The bundle stays on your machine until you send it.
 
 ## Install
 
@@ -49,6 +50,13 @@ link `collect` gives you fills in read permissions only.
 `collect` records secret names, so we can see which jobs can reach which credentials. It drops
 variable values and webhook secrets too.
 
+**What does it send, and where?** GitHub gets the reads for the repos you name, under your token.
+npm, PyPI and RubyGems get the names of the packages your public repos' manifests give, and the
+versions to look up, with no token or cookie, to see who published each version and how. A name
+that only a private repo gives stays on your machine unless you pass `--registries`, and
+`--no-registries` sends none. The summary lists every name sent. Every request carries a generic
+User-Agent, with no name or email.
+
 **What if a file in my repo has a secret in it?** It's redacted before anything is written.
 `collect` reads your workflows, the scripts and actions they run (actions in other repos at the
 version you pin), and release-related config (package manifests, Dockerfiles, CI, deploy and agent
@@ -63,8 +71,8 @@ secrets, like `.env`, private keys and certificates, are never read, only listed
 works from patterns, so a secret in an unusual format could get through. If you know of one, rotate
 it.
 
-**Where does the result go?** Into one file on your machine that only you can read. Nothing is
-sent anywhere. `release-integrity show FILE` prints its summary again, with the file and line of
+**Where does the result go?** Into one file on your machine that only you can read. The bundle
+isn't sent anywhere. `release-integrity show FILE` prints its summary again, with the file and line of
 every value it redacted. Look it over, then send it to us yourself.
 
 **Where is my token kept?** If you set `GH_TOKEN`, nowhere. If you paste one and say yes, in your
