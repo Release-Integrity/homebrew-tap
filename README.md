@@ -79,7 +79,8 @@ so keep the token read-only and short-lived: the link sets 7 days.
 The source is private. A maintainer runs [`release.yml`](.github/workflows/release.yml) from
 `main` with a version tagged in the source, then approves the run. It gets a one-hour, read-only
 token for the source from a GitHub App that trusts only this workflow on `main`, so there's no
-stored key. It builds each platform with Go, attests every archive and publishes the release.
+stored key. It stops unless the tag's commit is on the source's `main` and passed the source's CI.
+It builds each platform with Go, attests every archive and publishes the release.
 Actions are pinned by SHA and limited to GitHub's own. `gh attestation verify` checks an archive was
 built by that workflow on `main`. `--signer-workflow` is case-sensitive, so keep the org's
 `Release-Integrity` capitals. From v0.2.1 releases are immutable: once published, a release's files
