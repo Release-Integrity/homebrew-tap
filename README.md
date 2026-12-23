@@ -71,16 +71,18 @@ secrets, like `.env`, private keys and certificates, are never read, only listed
 works from patterns, so a secret in an unusual format could get through. If you know of one, rotate
 it.
 
-**Where does the result go?** Into one file on your machine that only you can read. The bundle
-isn't sent anywhere. `release-integrity show FILE` prints its summary again, with the file and line of
-every value it redacted. Look it over, then send it to us yourself.
+**Where does the result go?** Into one file on your machine that only you can read. The bundle isn't
+sent anywhere. `release-integrity show FILE` prints its summary again, with the file and line of
+every value it redacted, and `release-integrity show --inventory FILE` lists the settings and files
+it holds, without their values or contents. Look it over, then send it to us yourself.
 
 **Where is my token kept?** If you set `GH_TOKEN`, nowhere. If you paste one and say yes, in your
 system keychain (macOS Keychain, Windows Credential Manager or the Linux Secret Service), never in a
 file. `release-integrity logout` removes it. Other programs running as you can read keychain items,
 so keep the token read-only and short-lived: the link sets 7 days.
 
-**Is this binary really yours?** Check it with `gh attestation verify`, below.
+**Is this binary really yours?** Check the archive with the `gh attestation verify` command under
+Install. How it's built, below, says what that proves.
 
 ## How it's built
 
