@@ -3,7 +3,7 @@
 #
 #   VERSION=v0.1.0 scripts/build.sh SOURCE_DIR OUT_DIR
 #
-# SOURCE_DIR is a checkout of release-integrity/cli at the VERSION tag.
+# SOURCE_DIR is a checkout of release-integrity/release-integrity at the VERSION tag.
 set -euo pipefail
 export GH_PAGER=cat GIT_PAGER=cat
 
@@ -44,7 +44,7 @@ command -v sha256sum >/dev/null || sum="shasum -a 256"
 "$here/formula.sh" "$VERSION" "$out/checksums.txt" > "$out/release-integrity.rb"
 
 cat > "$out/notes.md" <<EOF
-Built from release-integrity/cli at \`$commit\` with $gover by this repo's release workflow.
+Built from release-integrity/release-integrity at \`$commit\` with $gover by this repo's release workflow.
 
 Check an archive before you run it:
 
