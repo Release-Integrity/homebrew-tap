@@ -1,0 +1,55 @@
+name: formula
+
+# Checks each PR's formula before it reaches main (check 19 in the self trial). Every archive in
+# the release it names must verify against release.yml on main, and the formula must be exactly
+# what scripts/formula.sh writes for them, so a PR can't change a checksum, a URL or the install
+# steps. It runs on every PR and passes one with no formula, so it can be a required check.
+#
+# pull_request_target runs main's copy of this workflow and its script, so a PR can't change the
+# check it's held to. Nothing from the PR is checked out or run: its formula is fetched as data.
+# The token reads only, and the job holds no secret.
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] the PR's code is never checked out or run
+
+permissions: {}
+
+concurrency:
+  group: formula-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify the formula
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # the PR's formula and the release's archives
+      pull-requests: read # the PR's changed files
+      attestations: read # the archives' provenance
+    steps:
+      - name: Check out main's scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify each formula the PR changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=$(gh api -X GET --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
+            --jq '.[] | select(.status != "removed") | .filename')
+          formulas=$(grep '^Formula/' <<< "$changed" || true)
+          if [[ -z $formulas ]]; then
+            echo "No formula in this PR."
+            exit 0
+          fi
+          if [[ $formulas != Formula/release-integrity.rb ]]; then
+            echo "::error::Only Formula/release-integrity.rb may change here."
+            exit 1
+          fi
+          work=$(mktemp -d)
+          gh api -X GET -H "Accept: application/vnd.github.raw+json" \
+            "repos/$GITHUB_REPOSITORY/contents/Formula/release-integrity.rb?ref=$HEAD_SHA" > "$work/formula.rb"
+          scripts/check-formula.sh "$work/formula.rb" "$GITHUB_REPOSITORY"
