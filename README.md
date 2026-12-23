@@ -83,7 +83,7 @@ stored key. It builds each platform with Go, attests every archive and publishes
 Actions are pinned by SHA and limited to GitHub's own. `gh attestation verify` checks an archive was
 built by that workflow on `main`. A PR changing the formula runs
 [`formula.yml`](.github/workflows/formula.yml), which verifies each archive in the release it names
-that way and fails unless the formula is exactly what `scripts/formula.sh` writes for them. `--signer-workflow` is case-sensitive, so keep the org's
-`Release-Integrity` capitals. From v0.2.1 releases are immutable: once published, a release's files
+that way and fails unless the formula is exactly what `scripts/formula.sh` writes for them.
+`--signer-workflow` is case-sensitive, so keep the org's `Release-Integrity` capitals. From v0.2.1 releases are immutable: once published, a release's files
 and tag can't change, and `gh release verify v0.2.1 --repo release-integrity/homebrew-tap` checks
 them against GitHub's record.
