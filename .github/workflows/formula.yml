@@ -8,6 +8,10 @@ name: formula
 # pull_request_target runs main's copy of this workflow and its script, so a PR can't change the
 # check it's held to. Nothing from the PR is checked out or run: its formula is fetched as data.
 # The token reads only, and the job holds no secret.
+#
+# GitHub blocks pull_request_target on public repos by default. The repo's Actions policy "Formula
+# check on PRs" (Settings > Actions > Policies) allows it for this file only, and no other event.
+# Without the policy, every run ends in startup_failure.
 on:
   pull_request_target: # zizmor: ignore[dangerous-triggers] the PR's code is never checked out or run
 
