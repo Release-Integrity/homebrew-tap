@@ -2,8 +2,7 @@
 
 A read-only audit of who can merge, publish and deploy. `release-integrity collect` reads a repo's
 release settings and workflow files from GitHub, using GET requests only, into a bundle file on
-your machine. It sends GitHub the repos you name, and npm, PyPI and RubyGems the package names your
-public repos give. The bundle stays on your machine until you send it.
+your machine. It talks only to GitHub, and nothing leaves your machine until you send the bundle.
 [releaseintegrity.com](https://releaseintegrity.com) says what it checks and has the early-access
 form.
 
