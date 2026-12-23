@@ -39,6 +39,41 @@ release-integrity help
 With no token set, `collect` links to GitHub's token page with a read-only token filled in, and
 offers to keep the token in your keychain. `release-integrity help` lists the permissions.
 
+## What it can and can't do
+
+**Can it change anything?** No. It only reads: its HTTP client refuses any request that isn't a
+read, so it can't write to GitHub even with a token that could. Use a read-only token anyway. The
+link `collect` gives you fills in read permissions only.
+
+**Can it read my GitHub secrets?** No. GitHub's API never returns a secret's value, to any token.
+`collect` records secret names, so we can see which jobs can reach which credentials. It drops
+variable values and webhook secrets too.
+
+**What if a file in my repo has a secret in it?** It's redacted before anything is written.
+`collect` reads your workflows, the scripts and actions they run (actions in other repos at the
+version you pin), and release-related config (package manifests, Dockerfiles, CI, deploy and agent
+config), not the rest of your code. Before writing, it replaces whatever
+[betterleaks](https://github.com/betterleaks/betterleaks)' rules recognise as a credential
+(hundreds of provider tokens, private keys, passwords in connection strings) and the literal value
+of any setting named like a secret, such as `password` or `API_KEY`. References like
+`${{ secrets.NPM_TOKEN }}` or `$NPM_TOKEN` stay, since they show where a secret is used without
+revealing it. For each value it removes, it records the rule that matched and the line, never the
+value, so we can tell you where a secret is committed without seeing it. Files that are usually
+secrets, like `.env`, private keys and certificates, are never read, only listed by name. Redaction
+works from patterns, so a secret in an unusual format could get through. If you know of one, rotate
+it.
+
+**Where does the result go?** Into one file on your machine that only you can read. Nothing is
+sent anywhere. `release-integrity show FILE` prints its summary again, with the file and line of
+every value it redacted. Look it over, then send it to us yourself.
+
+**Where is my token kept?** If you set `GH_TOKEN`, nowhere. If you paste one and say yes, in your
+system keychain (macOS Keychain, Windows Credential Manager or the Linux Secret Service), never in a
+file. `release-integrity logout` removes it. Other programs running as you can read keychain items,
+so keep the token read-only and short-lived: the link sets 7 days.
+
+**Is this binary really yours?** Check it with `gh attestation verify`, below.
+
 ## How it's built
 
 The source is private. A maintainer runs [`release.yml`](.github/workflows/release.yml) from
