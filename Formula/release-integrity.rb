@@ -1,28 +1,28 @@
-# Written by scripts/formula.sh for v0.4.2. Don't edit it by hand.
+# Written by scripts/formula.sh for v0.4.3. Don't edit it by hand.
 class ReleaseIntegrity < Formula
   desc "Read-only audit of who can merge, publish and deploy"
   homepage "https://releaseintegrity.com"
-  version "0.4.2"
+  version "0.4.3"
 
   on_macos do
     on_arm do
-      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.4.2/release-integrity_darwin_arm64.tar.gz"
-      sha256 "59382a44b74843c1a74f612995ffb55d39f7a6fb68fbc7a5e1c3378cec6ccaa2"
+      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.4.3/release-integrity_darwin_arm64.tar.gz"
+      sha256 "0befb06b1229f3e7f55ec505fd0176aa06432e2661ccacd6fc3ea7f8aec7c255"
     end
     on_intel do
-      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.4.2/release-integrity_darwin_amd64.tar.gz"
-      sha256 "59ebad37ee9d1f952e76844be20f4ad0e3f096649396d246daae1b9096f9f1cc"
+      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.4.3/release-integrity_darwin_amd64.tar.gz"
+      sha256 "5ef559ec365b65d586914bc8c514b69dfd00dce3248b0c77d6bf20bce7b2a329"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.4.2/release-integrity_linux_arm64.tar.gz"
-      sha256 "f04ea055d3f5de9acb6b2e99119993b0200a654576cc0a10f69023135145b59a"
+      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.4.3/release-integrity_linux_arm64.tar.gz"
+      sha256 "5683c4dc64f8270d5cbe89f43a4eb65f64e6188b842f6902b24d41af1cbdbd38"
     end
     on_intel do
-      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.4.2/release-integrity_linux_amd64.tar.gz"
-      sha256 "2b29e16f669eca8a50f8a7774e3eddca15b529b2f836968a1b5dae5e68d88f03"
+      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.4.3/release-integrity_linux_amd64.tar.gz"
+      sha256 "1b3635bb0234027cfc790590a3bed787777e9ceb31a0f1d27c55d6dba4bc6a7c"
     end
   end
 
