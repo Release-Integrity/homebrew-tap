@@ -1,28 +1,28 @@
-# Written by scripts/formula.sh for v0.10.0. Don't edit it by hand.
+# Written by scripts/formula.sh for v0.10.1. Don't edit it by hand.
 class ReleaseIntegrity < Formula
   desc "Read-only audit of who can merge, publish and deploy"
   homepage "https://releaseintegrity.com"
-  version "0.10.0"
+  version "0.10.1"
 
   on_macos do
     on_arm do
-      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.10.0/release-integrity_darwin_arm64.tar.gz"
-      sha256 "502f9ac2658b3b1e3bf25f0e5170facbe706d9edba45e41e592fa7f9695bceb2"
+      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.10.1/release-integrity_darwin_arm64.tar.gz"
+      sha256 "5832fa6f1d1b1bdcf23d0be113fa28b93cab45a83749a0e905a2499492df013b"
     end
     on_intel do
-      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.10.0/release-integrity_darwin_amd64.tar.gz"
-      sha256 "286f20297b240eff5b553c9ac5aab56cda0c8deb2d1d1310003b67c984381261"
+      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.10.1/release-integrity_darwin_amd64.tar.gz"
+      sha256 "33eb6c3ab70f1af040bbb37f525c662feb58ea18f876676dfb1db8c212a80bae"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.10.0/release-integrity_linux_arm64.tar.gz"
-      sha256 "1c833ab26b425e4b1225c983745ad9f96d8d7ee828d2af38a05b08952c357ca0"
+      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.10.1/release-integrity_linux_arm64.tar.gz"
+      sha256 "414b29f74cfafac0d0c81d5002c2254822c8f64cdce2e396b070cae90e82917e"
     end
     on_intel do
-      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.10.0/release-integrity_linux_amd64.tar.gz"
-      sha256 "31cf20970b689569b1aef4039869d3dbf60bf84bde1653238af31aa23760ec4a"
+      url "https://github.com/release-integrity/homebrew-tap/releases/download/v0.10.1/release-integrity_linux_amd64.tar.gz"
+      sha256 "8349df16098c5a8bf245a45ef259b3d0fed2fe625232dd56bcb964c4b9eafe8c"
     end
   end
 
